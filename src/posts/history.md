@@ -17,10 +17,6 @@ title: index
 - 不使用 Astro 以外的前端框架
 - 尽量少使用外部库
 
-现在迫切需要做的有：**点击图片放大**、**时间线**、**滚动条挤占菜单问题**。
-
 感谢你来到我的小窝，欢迎！累了吗，可以在下面的椅子上休息，坐多久都可以！
 
 ![chair](/assets/images/power.webp "看起来充满能量的椅子")
-
-> firefox 终于支持 View Transition API 了泪目!
