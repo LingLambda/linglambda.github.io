@@ -12,10 +12,32 @@
 html {
   color: var(--text-color);
   font-size: 18px;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    "Noto Sans",
+    sans-serif,
+    "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Segoe UI Symbol",
+    "Noto Color Emoji";
+  transition:
+    background-color 0.2s ease-in-out,
+    color 0.2s ease-in-out;
+  scroll-behavior: smooth;
+  overflow-y: scroll;
+}
+
+@media (max-width: 768px) {
+  html {
+    overflow-y: auto;
+  }
 }
 
 img,
