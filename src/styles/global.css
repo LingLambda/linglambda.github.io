@@ -5,7 +5,6 @@
 ::before,
 ::backdrop {
   box-sizing: border-box;
-  border: 0 solid;
   margin: 0;
   padding: 0;
 }
@@ -75,4 +74,9 @@ pre {
   padding: 0 2rem;
   background: var(--th-bg-color);
   border-radius: 8px;
+}
+
+progress {
+  width: auto;
+  height: 1em;
 }
