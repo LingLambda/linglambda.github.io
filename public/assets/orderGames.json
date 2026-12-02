@@ -1,11 +1,13 @@
 [
   {
     "name": "Escape from Tarkov",
+    "displayName": "逃离塔科夫",
     "playtime_forever": 66000,
-    "imgurl": "/assets/gameImages/tarkov.webp"
+    "imgurl": "/assets/gameImages/tarkov.jpg"
   },
   {
     "name": "Final Fantasy XIV",
+    "displayName": "最终幻想 14",
     "playtime_forever": 13140,
     "imgurl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/header.jpg"
   }
