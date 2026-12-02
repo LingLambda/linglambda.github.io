@@ -3,89 +3,219 @@ import * as steamApi from "../utils/steamApi.ts";
 import * as myApi from "../utils/myApi.ts";
 import * as utils from "../utils/utils.ts";
 import GameCard from "../components//GameCard.astro";
-import apps from "../../public/assets/app.json";
 import orderGames from "../../public/assets/orderGames.json";
 import { delay } from "../utils/utils";
 import { ENABLE_REQUEST } from "astro:env/server";
 import type { PlayedGame } from "../utils/types";
+import type { SchemaAchievement } from "../utils/steamApi.ts";
+import { writeFile, readFile } from "node:fs/promises";
 
 export interface MyPlayedGame extends PlayedGame {
+  appid: string;
   name: string;
   imgurl: string;
 }
 
-type SimpleGame = Pick<MyPlayedGame, "name" | "playtime_forever" | "imgurl">;
+type SimpleGame = Pick<
+  MyPlayedGame,
+  "appid" | "name" | "playtime_forever" | "imgurl"
+>;
 
-let playedGames: SimpleGame[] = [];
-
-if (!ENABLE_REQUEST) {
-  return;
+export interface MyAchievement extends SchemaAchievement {
+  isUnlock: boolean;
+  unlocktime: number;
+  description?: string;
+  globalUnlockedPercent: number;
+  icon: string;
+  icongray: string;
 }
-const DELAY_MS = 1000;
-const appidList = (await steamApi.playedGames()).filter(
-  (game) => game.playtime_forever > 200,
-);
-let count = 1;
-for (const game of appidList) {
-  console.log(
-    `steam列表：请求 ${game.appid} 中  ${count++}/${appidList.length}`,
-  );
-  await delay(DELAY_MS);
-  const gameRes = await steamApi.appdetails(game.appid);
-  let gameData = gameRes[game.appid];
-  if (gameData?.success === false) {
-    await delay(DELAY_MS);
-    const retryRes = await steamApi.appdetails(game.appid, undefined, "EN");
-    gameData = retryRes[game.appid];
-  }
-
-  playedGames.push({
-    playtime_forever: game.playtime_forever,
-    name:
-      apps.find(
-        (app: { appid: number; name: string }) =>
-          app.appid.toString() == game.appid,
-      )?.name || "",
-    // imgurl: steamApi.imageUrl(game.appid.toString()),
-    imgurl: gameData?.data?.header_image,
-  });
+export interface GameCardData {
+  name: string;
+  displayName: string;
+  playtime_forever: number;
+  imgurl: string;
+  gameAchievement: MyAchievement[];
 }
 
-orderGames.forEach(({ imgurl }) => {
-  if (imgurl.startsWith("http://") || imgurl.startsWith("https://")) {
-    return imgurl;
-  } else {
-    return `${import.meta.env.SITE}${imgurl}`;
-  }
-});
-
-const ffptime = await myApi.getFfPlayTime();
-console.log("狒狒游戏时长：", ffptime);
-orderGames.forEach((g) => {
-  if (g.name === "Final Fantasy XIV") {
-    g.playtime_forever = ffptime;
-  }
-});
-
-playedGames = playedGames
-  .concat(orderGames)
-  .sort((a, b) => b.playtime_forever - a.playtime_forever);
+type App = { appid: number; name: string };
+let simplePlayedGames: SimpleGame[] = [];
 
 const updateTime = utils.getBeijingDateTime();
+
+let gameCardDatas: GameCardData[] = [];
+
+const exampleGames = async () => {
+  gameCardDatas = JSON.parse(
+    await readFile("public/assets/exampleGameCardDatas.json", "utf8"),
+  );
+};
+
+const getOrderGameCardData = async () => {
+  orderGames.forEach(({ imgurl }) => {
+    if (imgurl.startsWith("http://") || imgurl.startsWith("https://")) {
+      return imgurl;
+    } else {
+      return `${import.meta.env.SITE}${imgurl}`;
+    }
+  });
+
+  const ffptime = await myApi.getFfPlayTime();
+  console.log("狒狒游戏时长：", ffptime);
+  orderGames.forEach((g) => {
+    if (g.name === "Final Fantasy XIV") {
+      g.playtime_forever = ffptime;
+    }
+  });
+
+  const orderGameCardDatas: GameCardData[] = [];
+  for (const orderGame of orderGames) {
+    orderGameCardDatas.push({
+      ...orderGame,
+      gameAchievement: [],
+    });
+  }
+  return orderGameCardDatas;
+};
+
+const loadPlayedGames = async () => {
+  const DELAY_MS = 1000;
+  const appidList = (await steamApi.playedGames()).filter(
+    (game) => game.playtime_forever > 200,
+  );
+  const displayNameMap: Map<string, string> = await steamApi.localizedGameNames(
+    appidList.map((app) => app.appid),
+  );
+
+  let count = 1;
+  for (const game of appidList) {
+    console.log(
+      `[steam游戏时长列表]：请求 ${game.appid} 中  ${count++}/${appidList.length}`,
+    );
+    await delay(DELAY_MS);
+    const gameRes = await steamApi.appdetails(game.appid);
+    let gameData = gameRes[game.appid];
+    if (gameData?.success === false) {
+      await delay(DELAY_MS);
+      const retryRes = await steamApi.appdetails(game.appid, undefined, "EN");
+      gameData = retryRes[game.appid];
+    }
+
+    const apps: App[] = JSON.parse(
+      await readFile("public/assets/app.json", "utf8"),
+    );
+    simplePlayedGames.push({
+      appid: game.appid,
+      playtime_forever: game.playtime_forever,
+      name:
+        apps.find(
+          (app: { appid: number; name: string }) =>
+            app.appid.toString() == game.appid,
+        )?.name || "",
+      imgurl: gameData?.data?.header_image,
+    });
+  }
+
+  count = 1;
+  for (const g of simplePlayedGames) {
+    console.log(
+      `[steam游戏成就列表]：请求 ${g.appid}: ${g.name} 中  ${count++}/${simplePlayedGames.length}`,
+    );
+    const appidInt = Number(g.appid);
+    const mySteamGameSchemas = await steamApi.gameSchema(appidInt);
+    const myGameAchievements: MyAchievement[] = [];
+    if (mySteamGameSchemas.achievements.length > 0) {
+      // 解锁率
+      const achievementPercentMap = new Map<string, number>();
+      for (const i of await steamApi.globalAchievementPercentages(appidInt)) {
+        achievementPercentMap.set(i.name, i.percent);
+      }
+      // 玩家成就详情
+      const playerAchievementMap = new Map<
+        string,
+        steamApi.PlayerAchievement
+      >();
+      for (const i of await steamApi.playerAchievements(appidInt)) {
+        playerAchievementMap.set(i.apiname, i);
+      }
+
+      mySteamGameSchemas.achievements.forEach((achievement) => {
+        const playerAchievement = playerAchievementMap.get(achievement.name)!!;
+        const achievementPercent = achievementPercentMap.get(
+          achievement.name,
+        )!!;
+        myGameAchievements.push({
+          ...achievement,
+          isUnlock: playerAchievement.achieved === 1,
+          unlocktime: playerAchievement.unlocktime,
+          description: playerAchievement.description,
+          globalUnlockedPercent: achievementPercent,
+          icon: achievement.icon,
+          icongray: achievement.icongray,
+        });
+      });
+    }
+
+    gameCardDatas.push({
+      ...g,
+      displayName: displayNameMap.get(g.appid) ?? g.name,
+      gameAchievement: myGameAchievements,
+    });
+  }
+
+  gameCardDatas = gameCardDatas
+    .concat(await getOrderGameCardData())
+    .sort((a, b) => b.playtime_forever - a.playtime_forever);
+};
+
+if (!ENABLE_REQUEST) {
+  await exampleGames();
+} else {
+  await loadPlayedGames();
+  // console.log("开始写入文件");
+  // writeFile("./GameCardDatas.json", JSON.stringify(gameCardDatas));
+  // console.log("写入文件完成");
+}
 ---
 
-<div>
-  <div>
+<div id="games-container">
+  <div class="gamecards-box">
+    {gameCardDatas.map((gameCardData, index) => {
+      return <GameCard gameCardData={gameCardData} isEager={index < 6} />;
+    })}
+  </div>
+  <div id="update-time">
     <span>上次更新(北京时间)：{updateTime}</span>
   </div>
-  {
-    playedGames.map((game) => {
-      const { name, playtime_forever, imgurl } = game;
-      return (
-        <GameCard name={name} playtime={playtime_forever} imgurl={imgurl} />
-      );
-    })
-  }
 </div>
 
-<style></style>
+<style>
+  #games-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    background-color: var(--menu-bg-color);
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--menu-border-color);
+    border-radius: 12px;
+    padding: 0 10px;
+  }
+  .gamecards-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .gamecards-box > :global(*) + :global(*) {
+    border-top: 1px solid #ddd;
+  }
+
+  #update-time {
+    width: 100%;
+    border-top: 1px solid #ddd;
+    font-size: small;
+    color: var(--desc-color);
+    display: flex;
+    justify-content: center;
+  }
+</style>

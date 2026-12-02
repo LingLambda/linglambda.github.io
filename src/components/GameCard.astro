@@ -1,33 +1,145 @@
 ---
-const { imgurl, name, playtime } = Astro.props;
-const playtimeHours = Math.floor(playtime / 60);
+import Image from "astro/components/Image.astro";
+import type { GameCardData, MyAchievement } from "./PlayedGames.astro";
+
+interface Props {
+  gameCardData: GameCardData;
+  isEager: boolean;
+}
+
+const { gameCardData, isEager } = Astro.props;
+const { name, displayName, playtime_forever, imgurl, gameAchievement } =
+  gameCardData;
+const playtimeHours = Math.floor(playtime_forever / 60);
+
+const achievementCount: number = gameAchievement.length;
+const unlockedAchievementCount: number = gameAchievement.filter(
+  (item) => item.isUnlock,
+).length;
+const showAchievement: MyAchievement = gameAchievement.findLast(
+  (a, i) => a.isUnlock || i == 0,
+)!!;
 ---
 
 <div class="card">
-  <img src={imgurl} alt={`${name} image`} />
+  <div class="image-box">
+    <Image
+      class={"head-image"}
+      src={imgurl}
+      alt={`${name}`}
+      title={`${displayName}`}
+      width={460}
+      height={215}
+      loading={isEager ? "eager" : "lazy"}
+    />
+  </div>
   <div class="card-content">
-    <h3>{name}</h3>{playtimeHours} H
-    <p></p>
+    <h4>{displayName}</h4>
+    <p>
+      <span>{playtimeHours} H</span>
+    </p>
+    {achievementCount > 0 && (
+      <div class="achieve-process-box">
+        <Image
+          src={
+            showAchievement.isUnlock
+              ? showAchievement.icon
+              : showAchievement.icongray
+          }
+          class={"achieve-image"}
+          alt={showAchievement.displayName}
+          title={showAchievement.displayName}
+          width={64}
+          height={64}
+          loading={isEager ? "eager" : "lazy"}
+        />
+        <div class="achieve-process-bar">
+          <progress value={unlockedAchievementCount} max={achievementCount}>
+            {unlockedAchievementCount / achievementCount}
+          </progress>
+          <span>
+            已完成成就 {unlockedAchievementCount} / {achievementCount}
+          </span>
+        </div>
+      </div>
+    )}
   </div>
 </div>
 
 <style>
-  .card {
-    display: flex;
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  progress {
+    appearance: none;
+    background-color: var(--footer-bg-color);
+    border-radius: 999px;
     overflow: hidden;
-    max-width: 600px;
-    width: 90%;
-    margin-top: 1.25rem;
-    margin-bottom: 1.25rem;
+    border: 1px solid #ccc;
+    height: 10px;
   }
 
-  .card img {
-    width: 220px;
-    height: 100px;
-    margin: 2rem;
+  progress::-webkit-progress-bar {
+    background-color: var(--footer-bg-color);
+  }
+  progress::-webkit-progress-value {
+    background-color: var(--card-text-color);
+    border-radius: 6px;
+  }
+  progress::-moz-progress-bar {
+    background-color: var(--card-text-color);
+    border-radius: 6px;
+  }
+
+  .card {
+    display: flex;
+    /* background: white; */
+    /* border-radius: 16px; */
+    /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); */
+    overflow: hidden;
+    width: 100%;
+
+    > .image-box {
+      flex: 0 0 219.117px;
+      height: 130px;
+    }
+    > .card-content {
+      flex: 1 0 auto;
+      height: 130px;
+      span {
+        font-size: 15px;
+      }
+    }
+    .image-box {
+      padding: 1rem 0.5rem;
+    }
+    .head-image {
+      width: auto;
+      height: 100%;
+      margin: 0 0 0 0;
+      object-fit: cover;
+    }
+
+    .achieve-image {
+      width: auto;
+      height: 38px;
+      margin: 12px 0 0 0;
+    }
+    .achieve-process-box {
+      display: flex;
+      flex-direction: row;
+      margin-bottom: 0;
+    }
+    .achieve-process-bar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin: 0 10px;
+      padding: 12px 0 0 0;
+      line-height: 1rem;
+      flex: 1;
+      span {
+        font-size: 14px;
+        margin-left: 2px;
+      }
+    }
   }
 
   .card-content {
@@ -35,6 +147,7 @@ const playtimeHours = Math.floor(playtime / 60);
     display: flex;
     flex-direction: column;
     justify-content: center;
+    line-height: 1rem;
   }
 
   .card-content h3 {

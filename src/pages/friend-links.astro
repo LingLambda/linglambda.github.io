@@ -16,7 +16,7 @@ friends.sort(() => Math.random() - 0.5);
       friends.map(({ name, des, icon, url }) => (
         <a class="card" title={name} href={url}>
           <div class="left">
-            <Image src={icon} alt={name + " avatar"} width="96" height="96" />
+            <Image src={icon} alt={name + " avatar"} width="96" height="96" loading="eager" />
           </div>
           <div class="right">
             <p class="name">{name}</p>

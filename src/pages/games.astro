@@ -1,0 +1,31 @@
+---
+import PlayedGames from "../components/PlayedGames.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const links = [
+  { url: "/blog", name: "blog" },
+  { url: "/time-line", name: "time line" },
+];
+---
+
+<BaseLayout
+  description="我的游戏时长列表"
+  keywords="游戏,steam,video games"
+  title="游戏"
+  canonical=`${import.meta.env.SITE}/games/`
+>
+  <div class="content-wrapper">
+    <PlayedGames />
+  </div>
+</BaseLayout>
+
+<script></script>
+
+<style>
+  .content-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+  }
+</style>
