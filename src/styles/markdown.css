@@ -45,7 +45,7 @@
   p {
     margin-top: 1.25em;
     margin-bottom: 1.25em;
-    word-break: break-all;
+    word-break: anywhere;
   }
 
   p:first-of-type {
