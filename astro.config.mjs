@@ -3,12 +3,14 @@ import { defineConfig, envField } from "astro/config";
 
 import sitemap from "@astrojs/sitemap";
 
+import mdx from "@astrojs/mdx";
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://blog.llma.dev",
   base: "/",
   trailingSlash: "ignore",
-  
+
   //悬停预加载
   prefetch: true,
 
@@ -48,5 +50,6 @@ export default defineConfig({
     sitemap({
       // sitemap配置
     }),
+    mdx(),
   ],
 });
