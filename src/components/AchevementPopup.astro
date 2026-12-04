@@ -1,0 +1,55 @@
+---
+---
+
+<achevement-popup id="achevement-popup">
+  <div class="icon">
+    <img class="icon-img" height="64px" width="64px" />
+  </div>
+
+  <div class="content">
+    <div class="name"><span class="name-text"></span></div>
+    <div class="desc"><p class="desc-p"></p></div>
+  </div>
+</achevement-popup>
+
+<script>
+  export class AchevementPopup extends HTMLElement {
+    setData(iconurl:string, name:string, desc:string) {
+      const iconImg = this.querySelector<HTMLImageElement>('.icon-img')!!
+        iconImg.src = iconurl
+        iconImg.alt = name
+      this.querySelector<HTMLSpanElement>('.name-text')!.textContent = name
+      this.querySelector<HTMLParagraphElement>('.desc-p')!.textContent = desc
+
+    }
+  }
+  customElements.define("achevement-popup", AchevementPopup)
+</script>
+
+<style>
+  .icon {
+    display: flex;
+
+    img {
+      flex: 0 0 64px;
+    }
+  }
+  .content {
+    flex:1 0 auto;
+  }
+
+  #achevement-popup {
+    display: flex;
+    position: fixed;
+    visibility: hidden;
+    z-index: 980;
+    width: 300px;
+    height: 180px;
+    border-radius: 20px;
+    background-color: aliceblue;
+  }
+
+  #achevement-popup.show {
+    visibility: visible;
+  }
+</style>

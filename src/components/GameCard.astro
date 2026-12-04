@@ -1,7 +1,6 @@
 ---
 import Image from "astro/components/Image.astro";
-import type { GameCardData, MyAchievement } from "./PlayedGames.astro";
-
+import type { GameCardData, CardAchievementData } from "../utils/types";
 interface Props {
   gameCardData: GameCardData;
   isEager: boolean;
@@ -16,12 +15,12 @@ const achievementCount: number = gameAchievement.length;
 const unlockedAchievementCount: number = gameAchievement.filter(
   (item) => item.isUnlock,
 ).length;
-const showAchievement: MyAchievement = gameAchievement.findLast(
+const showAchievement: CardAchievementData = gameAchievement.findLast(
   (a, i) => a.isUnlock || i == 0,
 )!!;
 ---
 
-<div class="card">
+<game-card class="card" data-show-achievement={JSON.stringify(showAchievement)}>
   <div class="image-box">
     <Image
       class={"head-image"}
@@ -64,13 +63,25 @@ const showAchievement: MyAchievement = gameAchievement.findLast(
       </div>
     )}
   </div>
-</div>
+</game-card>
+
+<script>
+  import type { CardAchievementData } from "../utils/types";
+
+  export class GameCard extends HTMLElement {
+    showAchievement!: CardAchievementData;
+    getShowAchieveData() {
+      return this.dataset.showAchievement;
+    }
+  }
+  customElements.define("game-card", GameCard);
+</script>
 
 <style>
   progress {
     appearance: none;
     background-color: var(--footer-bg-color);
-    border-radius: 999px;
+    border-radius: 3px;
     overflow: hidden;
     border: 1px solid #ccc;
     height: 10px;
@@ -81,11 +92,11 @@ const showAchievement: MyAchievement = gameAchievement.findLast(
   }
   progress::-webkit-progress-value {
     background-color: var(--card-text-color);
-    border-radius: 6px;
+    border-radius: 2px;
   }
   progress::-moz-progress-bar {
     background-color: var(--card-text-color);
-    border-radius: 6px;
+    border-radius: 2px;
   }
 
   .card {
@@ -115,12 +126,14 @@ const showAchievement: MyAchievement = gameAchievement.findLast(
       height: 100%;
       margin: 0 0 0 0;
       object-fit: cover;
+      border-radius: 3px;
     }
 
     .achieve-image {
       width: auto;
       height: 38px;
       margin: 12px 0 0 0;
+      border-radius: 3px;
     }
     .achieve-process-box {
       display: flex;

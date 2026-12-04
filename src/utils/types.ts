@@ -1,3 +1,5 @@
+import type { SchemaAchievement } from "./steamApi";
+
 export type Heading = {
   depth: number;
   slug: string;
@@ -31,4 +33,23 @@ export class ToastMessageEvent extends Event {
   ) {
     super(type, eventInitDict);
   }
+}
+
+
+export interface CardAchievementData extends SchemaAchievement {
+  isUnlock: boolean;
+  unlocktime: number;
+  description?: string;
+  globalUnlockedPercent: number;
+  icon: string;
+  icongray: string;
+}
+
+
+export interface GameCardData {
+  name: string;
+  displayName: string;
+  playtime_forever: number;
+  imgurl: string;
+  gameAchievement: CardAchievementData[];
 }

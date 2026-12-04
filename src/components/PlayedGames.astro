@@ -6,39 +6,23 @@ import GameCard from "../components//GameCard.astro";
 import orderGames from "../../public/assets/orderGames.json";
 import { delay } from "../utils/utils";
 import { ENABLE_REQUEST } from "astro:env/server";
-import type { PlayedGame } from "../utils/types";
-import type { SchemaAchievement } from "../utils/steamApi.ts";
+import type {
+  GameCardData,
+  CardAchievementData,
+  PlayedGame,
+} from "../utils/types";
 import { writeFile, readFile } from "node:fs/promises";
+import AchevementPopup from "./AchevementPopup.astro";
 
-export interface MyPlayedGame extends PlayedGame {
+interface SimpleGameData extends Pick<PlayedGame, "playtime_forever"> {
   appid: string;
   name: string;
   imgurl: string;
 }
 
-type SimpleGame = Pick<
-  MyPlayedGame,
-  "appid" | "name" | "playtime_forever" | "imgurl"
->;
-
-export interface MyAchievement extends SchemaAchievement {
-  isUnlock: boolean;
-  unlocktime: number;
-  description?: string;
-  globalUnlockedPercent: number;
-  icon: string;
-  icongray: string;
-}
-export interface GameCardData {
-  name: string;
-  displayName: string;
-  playtime_forever: number;
-  imgurl: string;
-  gameAchievement: MyAchievement[];
-}
-
 type App = { appid: number; name: string };
-let simplePlayedGames: SimpleGame[] = [];
+
+let simplePlayedGames: SimpleGameData[] = [];
 
 const updateTime = utils.getBeijingDateTime();
 
@@ -122,7 +106,7 @@ const loadPlayedGames = async () => {
     );
     const appidInt = Number(g.appid);
     const mySteamGameSchemas = await steamApi.gameSchema(appidInt);
-    const myGameAchievements: MyAchievement[] = [];
+    const myGameAchievements: CardAchievementData[] = [];
     if (mySteamGameSchemas.achievements.length > 0) {
       // 解锁率
       const achievementPercentMap = new Map<string, number>();
@@ -178,7 +162,7 @@ if (!ENABLE_REQUEST) {
 ---
 
 <div id="games-container">
-  <div class="gamecards-box">
+  <div id="gamecards-box">
     {gameCardDatas.map((gameCardData, index) => {
       return <GameCard gameCardData={gameCardData} isEager={index < 6} />;
     })}
@@ -186,7 +170,73 @@ if (!ENABLE_REQUEST) {
   <div id="update-time">
     <span>上次更新(北京时间)：{updateTime}</span>
   </div>
+
+  <AchevementPopup />
 </div>
+
+<script>
+  import type { AchevementPopup } from "./AchevementPopup.astro.0.mts";
+  import type { CardAchievementData } from "../utils/types";
+  import type { GameCard } from "./GameCard.astro.0.mts";
+
+  const eventAchevementMouseEnter = () => {
+    const achevementPopup = document.getElementById(
+      "achevement-popup",
+    ) as AchevementPopup;
+
+    if (!achevementPopup) {
+      throw Error("achevementPopue is:" + achevementPopup);
+    }
+
+    document.body.append(achevementPopup); // 如果不移动到 body，会受到 backdrop-filter 影响改变定位锚点
+
+    const gamecardsBox = document.getElementById(
+      "gamecards-box",
+    ) as HTMLDivElement;
+
+    gamecardsBox.addEventListener("mouseover", (e) => {
+      const achieveImage = (e.target as Element).closest(".achieve-image");
+
+      if (!achieveImage) return;
+
+      const gameCard = achieveImage.closest("game-card") as GameCard;
+      const popupData = JSON.parse(
+        gameCard.getShowAchieveData()!!,
+      ) as CardAchievementData;
+
+      achevementPopup.setData(
+        popupData.isUnlock ? popupData.icon : popupData.icongray,
+        popupData.displayName,
+        popupData.description ?? "",
+      );
+
+      const rect = achieveImage.getBoundingClientRect();
+      achevementPopup.style.left = rect.left - 131 + "px";
+      achevementPopup.style.right = rect.right + "px";
+
+      if (achevementPopup.offsetHeight + rect.top + 43 > window.innerHeight) {
+        achevementPopup.style.top = rect.top - 183 + "px";
+      } else {
+        achevementPopup.style.top = rect.top + 43 + "px";
+      }
+
+      achevementPopup.style.bottom = rect.bottom + "px";
+      achevementPopup.classList.add("show");
+    });
+
+    gamecardsBox.addEventListener("mouseout", (e) => {
+      const gamecard = (e.target as Element).closest(".achieve-image");
+
+      if (!gamecard) return;
+
+      achevementPopup.classList.remove("show");
+    });
+  };
+
+  document.addEventListener("astro:page-load", () => {
+    eventAchevementMouseEnter();
+  });
+</script>
 
 <style>
   #games-container {
@@ -200,13 +250,14 @@ if (!ENABLE_REQUEST) {
     border-radius: 12px;
     padding: 0 10px;
   }
-  .gamecards-box {
+
+  #gamecards-box {
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
   }
-  .gamecards-box > :global(*) + :global(*) {
+  #gamecards-box > :global(*) + :global(*) {
     border-top: 1px solid #ddd;
   }
 

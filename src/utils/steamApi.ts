@@ -2,6 +2,39 @@ import get from "axios";
 import { ENABLE_REQUEST } from "astro:env/server";
 import type { PlayedGame } from "./types";
 
+export interface SchemaStat {
+  name: string;
+  defaultvalue: number;
+  displayName: string;
+}
+
+export interface GameSchema {
+  gameName: string; // 内部代号，没有成就的不会给这个
+  gameVersion: string;
+  achievements: SchemaAchievement[];
+  stats: SchemaStat[];
+}
+
+export interface PlayerAchievement {
+  apiname: string;
+  achieved: 0 | 1;
+  unlocktime: number; // Unix 秒，未解锁为 0
+  name?: string; // 传了 l 才有
+  description?: string; // 传了 l 才有；隐藏成就为空字符串
+}
+
+export interface UserStatsForGame {
+  steamID: string;
+  gameName: string;
+  achievements: { name: string; achieved: 1 }[]; // 只含已解锁
+  stats: { name: string; value: number }[];
+}
+
+export interface GlobalAchievementPercent {
+  name: string;
+  percent: number;
+}
+
 const { STEAM_API_KEY, STEAM_ID } = import.meta.env;
 if (ENABLE_REQUEST) {
   if (!STEAM_API_KEY) throw Error("STEAM_API_KEY not configured!");
@@ -31,7 +64,7 @@ export const playedGames = async (): Promise<PlayedGame[]> => {
 
 const sortPlayedGame = async (games: PlayedGame[]): Promise<PlayedGame[]> => {
   return games.sort(
-    (game1, game2) => game2.playtime_forever - game1.playtime_forever
+    (game1, game2) => game2.playtime_forever - game1.playtime_forever,
   );
 };
 
@@ -42,7 +75,7 @@ export const appdetails = async (
   cc?: string,
 ) => {
   const path = "/api/appdetails";
-  cc = cc? cc : "CN"
+  cc = cc ? cc : "CN";
   const res = await get(`${WEB_URL}${path}`, {
     params: {
       appids,
@@ -103,47 +136,17 @@ export interface SchemaAchievement {
   icongray: string;
 }
 
-export interface SchemaStat {
-  name: string;
-  defaultvalue: number;
-  displayName: string;
-}
-
-export interface GameSchema {
-  gameName: string; // 内部代号，没有成就的不会给这个
-  gameVersion: string;
-  achievements: SchemaAchievement[];
-  stats: SchemaStat[];
-}
-
-export interface PlayerAchievement {
-  apiname: string;
-  achieved: 0 | 1;
-  unlocktime: number; // Unix 秒，未解锁为 0
-  name?: string; // 传了 l 才有
-  description?: string; // 传了 l 才有；隐藏成就为空字符串
-}
-
-export interface UserStatsForGame {
-  steamID: string;
-  gameName: string;
-  achievements: { name: string; achieved: 1 }[]; // 只含已解锁
-  stats: { name: string; value: number }[];
-}
-
-export interface GlobalAchievementPercent {
-  name: string;
-  percent: number;
-}
-
 //获取游戏的成就列表
-export const gameSchema = async (appid: number, lang = "schinese"): Promise<GameSchema> => {
+export const gameSchema = async (
+  appid: number,
+  lang = "schinese",
+): Promise<GameSchema> => {
   const path = "/ISteamUserStats/GetSchemaForGame/v2/";
   const res = await get(`${API_URL}${path}`, {
     params: {
       key: STEAM_API_KEY,
       appid,
-      l: lang, 
+      l: lang,
     },
   });
   const game = res.data.game ?? {};
@@ -171,12 +174,15 @@ export const playerAchievements = async (
     },
   });
   const ps = res.data.playerstats;
-  if (!ps?.success) throw new Error(ps?.error ?? "GetPlayerAchievements failed");
+  if (!ps?.success)
+    throw new Error(ps?.error ?? "GetPlayerAchievements failed");
   return ps.achievements ?? [];
 };
 
 //获取我在某款游戏的统计数据（成就只含已解锁）
-export const userStatsForGame = async (appid: number): Promise<UserStatsForGame> => {
+export const userStatsForGame = async (
+  appid: number,
+): Promise<UserStatsForGame> => {
   const path = "/ISteamUserStats/GetUserStatsForGame/v2/";
   const res = await get(`${API_URL}${path}`, {
     params: {
