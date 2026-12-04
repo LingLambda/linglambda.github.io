@@ -65,12 +65,16 @@
     border: 1px solid var(--menu-border-color);
     overflow: hidden;
     opacity: 0;
-    transition: opacity 0.2s cubic-bezier(0.33, 1, 0.68, 1) 0.1s, visibility 0.2s 0s;
+    transition:
+      opacity 0.2s cubic-bezier(0.33, 1, 0.68, 1) 0.1s,
+      visibility 0.2s 0s;
   }
   #achevement-popup.show {
     visibility: visible;
     opacity: 1;
-    transition: opacity 0.2s cubic-bezier(0.33, 1, 0.68, 1) 0.1s, visibility 0.2s 0.1s;
+    transition:
+      opacity 0.2s cubic-bezier(0.33, 1, 0.68, 1) 0.1s,
+      visibility 0.2s 0.1s;
   }
 
   .icon {
