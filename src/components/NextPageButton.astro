@@ -1,0 +1,99 @@
+---
+const { isRight } = Astro.props;
+---
+
+<a class="next-page" href={`/`} data-astro-prefetch>
+  <div class="button-top">
+    {() => {
+      if (isRight)
+        return (
+          <>
+            <div>下一篇</div>
+            <img
+              src="/icon/right-arrow.svg"
+              alt="right-arrow"
+              height="32px"
+              width="32px"
+            />
+          </>
+        );
+      else
+        return (
+          <>
+            <img
+              src="/icon/left-arrow.svg"
+              alt="left-arrow"
+              height="32px"
+              width="32px"
+            />
+            <div>上一篇</div>
+          </>
+        );
+    }}
+  </div>
+  <div class="button-bottom">
+    <div>文章名称</div>
+  </div>
+</a>
+
+<style>
+  a {
+    text-decoration: none; /* 去除下划线 */
+    color: inherit; /* 继承父元素的颜色 */
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  img {
+    width: 24px;
+    height: auto;
+    margin: 0;
+  }
+
+  .next-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 35%;
+    height: 6em;
+    background: var(--post-card-color);
+    border: 1px solid rgba(0, 0, 0, 0.2); /* 添加黑色的边框，宽度为 2px */
+    border-radius: 10px;
+    padding: 15px 40px; /* 给容器添加内边距 */
+    cursor: pointer; /* 悬浮时显示手指 */
+    transition:
+      box-shadow 0.15s ease-out,
+      background-color 0.15s ease-out;
+  }
+
+  .next-page > * {
+    align-self: flex-start;
+    white-space: nowrap;
+    overflow: hidden; /* 超出隐藏 */
+    text-overflow: ellipsis; /* 超出显示省略号 */
+    width: 100%; /* 超出显示省略必须有明确的宽度 */
+  }
+
+  .next-page:hover {
+    /* x 偏移量 | y 偏移量 | 阴影模糊半径 | 阴影扩散半径 | 阴影颜色 */
+    box-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.1);
+    background: var(--post-card-h-color);
+  }
+
+  .button-top {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .button-bottom {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .word-num {
+    flex: 0; /* 保持宽度 */
+  }
+</style>

@@ -8,6 +8,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Message from "../components/Message.astro";
 import ThemeButton from "../components/ThemeButton.astro";
 import Sbutton from "../components/Sbutton.astro";
+import NextPageButton from "../components/NextPageButton.astro";
 
 const links = [
   { url: "/blog", name: "blog" },
@@ -42,6 +43,7 @@ const links = [
     <Prose>
       <Content />
     </Prose>
+    <NextPageButton/>
     <Message index="toast1" btnName="点我显示通知" content="我是通知文本" />
     <Message index="toast2" btnName="点我显示通知2" content="我是通知文本2" />
     <Message index="6" btnName="点我显示通知3" content="我是通知文本3" />
