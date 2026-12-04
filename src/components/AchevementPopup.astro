@@ -2,54 +2,115 @@
 ---
 
 <achevement-popup id="achevement-popup">
-  <div class="icon">
-    <img class="icon-img" height="64px" width="64px" />
-  </div>
+  <div class="popup-top">
+    <div class="icon">
+      <img class="icon-img" height="64px" width="64px" />
+    </div>
 
-  <div class="content">
-    <div class="name"><span class="name-text"></span></div>
-    <div class="desc"><p class="desc-p"></p></div>
+    <div class="content">
+      <div class="name">
+        <span class="name-text"></span>
+      </div>
+      <div class="desc">
+        <p class="desc-p"></p>
+      </div>
+    </div>
+  </div>
+  <div class="popup-bottom">
+    <span class="unlocktime"></span>
+    <span class="unlock-percent"></span>
   </div>
 </achevement-popup>
 
 <script>
   export class AchevementPopup extends HTMLElement {
-    setData(iconurl:string, name:string, desc:string) {
-      const iconImg = this.querySelector<HTMLImageElement>('.icon-img')!!
-        iconImg.src = iconurl
-        iconImg.alt = name
-      this.querySelector<HTMLSpanElement>('.name-text')!.textContent = name
-      this.querySelector<HTMLParagraphElement>('.desc-p')!.textContent = desc
-
+    setData(
+      iconurl: string,
+      name: string,
+      desc: string,
+      unlocktime: number,
+      unlockPercent: number,
+    ) {
+      const iconImg = this.querySelector<HTMLImageElement>(".icon-img")!!;
+      iconImg.src = iconurl;
+      iconImg.alt = name;
+      this.querySelector<HTMLSpanElement>(".name-text")!.textContent = name;
+      this.querySelector<HTMLParagraphElement>(".desc-p")!.textContent = desc;
+      const timeStr =
+        "解锁时间：" +
+        new Date(unlocktime * 1000).toLocaleString("sv-SE", {
+          timeZone: "Asia/Shanghai",
+        });
+      const unlockPercentStr = unlockPercent + "% 的玩家拥有此成就";
+      this.querySelector<HTMLSpanElement>(".unlocktime")!.textContent = timeStr;
+      this.querySelector<HTMLSpanElement>(".unlock-percent")!.textContent =
+        unlockPercentStr;
     }
   }
-  customElements.define("achevement-popup", AchevementPopup)
+  customElements.define("achevement-popup", AchevementPopup);
 </script>
 
 <style>
-  .icon {
-    display: flex;
-
-    img {
-      flex: 0 0 64px;
-    }
-  }
-  .content {
-    flex:1 0 auto;
-  }
-
   #achevement-popup {
+    z-index: 980;
+    width: 320px;
+    height: 130px;
     display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     position: fixed;
     visibility: hidden;
-    z-index: 980;
-    width: 300px;
-    height: 180px;
+    background-color: var(--popup-bg-color);
     border-radius: 20px;
-    background-color: aliceblue;
+    border: 1px solid var(--menu-border-color);
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.2s cubic-bezier(0.33, 1, 0.68, 1) 0.1s, visibility 0.2s 0s;
   }
-
   #achevement-popup.show {
     visibility: visible;
+    opacity: 1;
+    transition: opacity 0.2s cubic-bezier(0.33, 1, 0.68, 1) 0.1s, visibility 0.2s 0.1s;
+  }
+
+  .icon {
+    display: flex;
+    align-items: flex-start;
+
+    img {
+      border-radius: 5px;
+      flex: 0 0 64px;
+      margin: 0;
+    }
+  }
+  .popup-top {
+    display: flex;
+    padding: 10px 10px 0 10px;
+  }
+  .popup-bottom {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--popup-bg-bottom-color);
+    padding: 5px 10px 5px 10px;
+  }
+
+  .content {
+    flex: 1;
+    min-width: 0;
+    word-wrap: break-word;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0.6rem 0 0.5rem;
+    gap: 0.3rem;
+  }
+
+  .name {
+    font-size: 1rem;
+  }
+
+  .desc-p {
+    font-size: 0.7rem;
   }
 </style>

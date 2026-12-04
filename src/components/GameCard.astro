@@ -15,9 +15,9 @@ const achievementCount: number = gameAchievement.length;
 const unlockedAchievementCount: number = gameAchievement.filter(
   (item) => item.isUnlock,
 ).length;
-const showAchievement: CardAchievementData = gameAchievement.findLast(
-  (a, i) => a.isUnlock || i == 0,
-)!!;
+const showAchievement: CardAchievementData = gameAchievement
+  .sort((a, b) => b.globalUnlockedPercent - a.globalUnlockedPercent)
+  .findLast((a, i) => a.isUnlock || i == 0)!!;
 ---
 
 <game-card class="card" data-show-achievement={JSON.stringify(showAchievement)}>
@@ -47,7 +47,6 @@ const showAchievement: CardAchievementData = gameAchievement.findLast(
           }
           class={"achieve-image"}
           alt={showAchievement.displayName}
-          title={showAchievement.displayName}
           width={64}
           height={64}
           loading={isEager ? "eager" : "lazy"}

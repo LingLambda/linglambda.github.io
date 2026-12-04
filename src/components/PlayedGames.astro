@@ -208,6 +208,8 @@ if (!ENABLE_REQUEST) {
         popupData.isUnlock ? popupData.icon : popupData.icongray,
         popupData.displayName,
         popupData.description ?? "",
+        popupData.unlocktime,
+        popupData.globalUnlockedPercent
       );
 
       const rect = achieveImage.getBoundingClientRect();
@@ -258,12 +260,12 @@ if (!ENABLE_REQUEST) {
     width: 100%;
   }
   #gamecards-box > :global(*) + :global(*) {
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--menu-border-color);
   }
 
   #update-time {
     width: 100%;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--menu-border-color);
     font-size: small;
     color: var(--desc-color);
     display: flex;

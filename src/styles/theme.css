@@ -48,6 +48,9 @@
 
   --block-quote-bg-color: rgba(246, 248, 250, 1);
   --block-quote-left-color: rgba(209, 217, 224, 1);
+
+  --popup-bg-color:#FFFFFF;
+  --popup-bg-bottom-color:#e0e0e0;
 }
 
 :root[data-color-scheme="wilderness"] {
@@ -116,6 +119,8 @@
 
   --block-quote-bg-color: rgba(173, 200, 167, 0.2);
   --block-quote-left-color: rgba(209, 217, 224, 1);
+  --popup-bg-color:#fffbf7;
+  --popup-bg-bottom-color:#ebeedb;
 }
 
 :root[data-color-scheme="dark"] {
@@ -153,6 +158,9 @@
 
   --block-quote-bg-color: #3a3a3a;
   --block-quote-left-color: #999999;
+
+  --popup-bg-color:#3d3d3d;
+  --popup-bg-bottom-color:#2b2b2b;
 }
 
 :root[data-color-scheme="dark"] {
