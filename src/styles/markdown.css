@@ -27,6 +27,7 @@
     width: 100%;
     font-size: 16px;
     line-height: 1.5;
+    margin-bottom: 1em;
   }
 
   th,
@@ -56,13 +57,27 @@
     margin-bottom: 0;
   }
 
+  pre {
+    margin-top: 1.25em;
+    margin-bottom: 1.25em;
+  }
+
+  pre:first-of-type {
+    margin-top: 0;
+  }
+
+  pre:last-of-type {
+    margin-bottom: 0;
+  }
+
   pre:has(code) {
-    padding: 0 2rem;
+    padding: 0 2em;
   }
 
   code {
     font-family: "Maple Mono", sans-serif;
-    font-size: 0.9rem;
+    font-size: 0.9em;
+    line-height: 1.5;
   }
 
   img,
@@ -79,16 +94,19 @@
   }
 
   blockquote {
-    margin: 2rem 0 1rem 0;
+    margin: 1rem 0;
     padding: 0.5rem 0.5rem 0.5rem 2rem;
     border-left: 4px solid var(--block-quote-left-color);
     background-color: var(--block-quote-bg-color);
   }
 
+  blockquote:last-child {
+    margin: 2rem 0 0 0;
+  }
+
   @media (max-width: 768px) {
-    line-height: 1.4;
-    code {
-      font-size: 0.7rem;
+    .prose {
+      line-height: 1.4;
     }
     h2 {
       line-height: 1;
