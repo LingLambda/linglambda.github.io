@@ -36,5 +36,9 @@ const blogs = await getCollectionOrderByDate("blog", ({ data }) => {
     display: flex;
     flex-direction: column;
     padding: 0 1.5rem;
+
+    .post-card:first-child {
+      margin-top: 0;
+    }
   }
 </style>

@@ -106,19 +106,12 @@ const showAchievement: CardAchievementData = gameAchievement
     overflow: hidden;
     width: 100%;
 
-    > .image-box {
-      flex: 0 0 219.117px;
-      height: 130px;
-    }
     > .card-content {
       flex: 1 0 auto;
       height: 130px;
       span {
         font-size: 15px;
       }
-    }
-    .image-box {
-      padding: 1rem 0.5rem;
     }
     .head-image {
       width: auto;
@@ -153,6 +146,12 @@ const showAchievement: CardAchievementData = gameAchievement
       }
     }
   }
+  .image-box {
+    display: block;
+    padding: 1rem 0.5rem;
+    flex: 0 0 219.117px;
+    height: 130px;
+  }
 
   .card-content {
     padding: 16px;
@@ -172,5 +171,11 @@ const showAchievement: CardAchievementData = gameAchievement
     margin-top: 8px;
     font-size: 0.95rem;
     color: var(--card-text-color);
+  }
+
+  @media (max-width: 488px) {
+    .image-box {
+      display: none;
+    }
   }
 </style>

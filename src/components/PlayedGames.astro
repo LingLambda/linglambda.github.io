@@ -213,16 +213,19 @@ if (!ENABLE_REQUEST) {
       );
 
       const rect = achieveImage.getBoundingClientRect();
-      achevementPopup.style.left = rect.left - 131 + "px";
-      achevementPopup.style.right = rect.right + "px";
+
+      if (rect.left - 131 < 0) {
+        achevementPopup.style.left = rect.left + "px";
+      } else {
+        achevementPopup.style.left = rect.left - 131 + "px";
+      }
 
       if (achevementPopup.offsetHeight + rect.top + 43 > window.innerHeight) {
-        achevementPopup.style.top = rect.top - 183 + "px";
+        achevementPopup.style.top = rect.top - 135 + "px";
       } else {
         achevementPopup.style.top = rect.top + 43 + "px";
       }
 
-      achevementPopup.style.bottom = rect.bottom + "px";
       achevementPopup.classList.add("show");
     });
 

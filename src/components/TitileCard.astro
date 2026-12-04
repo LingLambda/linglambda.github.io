@@ -9,14 +9,16 @@ const { title, date, wordNum, description } = Astro.props;
   data-astro-prefetch
 >
   <div class="card-top">
-    <div class="card-title" title={title}>{title}</div>
-    <div class="word-num">{wordNum}字</div>
+    <div class="card-title" title={title}>
+      {title}
+    </div>
   </div>
   <div class="card-center" title={description}>
     {description}
   </div>
   <div class="card-bottom">
     <div class="card-date">{date}</div>
+    <div class="word-num">{wordNum}字</div>
   </div>
 </a>
 
@@ -29,15 +31,14 @@ const { title, date, wordNum, description } = Astro.props;
   .post-card {
     display: flex;
     flex-direction: column;
-    gap: 0.7rem; /* 行间距 */
-    align-items: center;
+    justify-content: space-between;
     width: auto;
-    height: 8rem;
+    height: 7.5em;
     margin: 20px 20px 10px 20px;
     background: var(--post-card-color);
     border: 1px solid rgba(0, 0, 0, 0.2); /* 添加黑色的边框，宽度为 2px */
     border-radius: 10px;
-    padding: 10px 25px; /* 给容器添加内边距 */
+    padding: 15px 25px; /* 给容器添加内边距 */
     cursor: pointer; /* 悬浮时显示手指 */
     transition:
       box-shadow 0.15s ease-out,
@@ -59,20 +60,21 @@ const { title, date, wordNum, description } = Astro.props;
   }
 
   .card-top {
-    align-self: flex-start;
     display: flex;
-    align-items: flex-end; /* 贴着交叉轴底部（使字在同一水平线上） */
-  }
-
-  .card-top > * {
-    margin-right: 0.6rem;
   }
 
   .card-title {
     flex: 0 1 auto; /* 只缩不伸，宽度自动 */
-    font-size: 1.2rem;
+    font-size: 1.2em;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .card-bottom {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.9em;
+    opacity: 0.7;
   }
 
   .word-num {
@@ -81,13 +83,19 @@ const { title, date, wordNum, description } = Astro.props;
 
   @media (max-width: 768px) {
     .post-card {
+      font-size: 0.8rem;
       gap: 0.3rem;
-      height: 6.5rem;
       margin: 4px 0;
       border-radius: 5px;
+      height: 6.5em;
+      padding: 8px 10px 12px 10px;
     }
-    .card-top {
-      margin-bottom: -5px;
+
+    /* .card-top {
+      margin-top: 0.2em;
     }
+    .card-center {
+      padding-top: 0.2em;
+    } */
   }
 </style>
