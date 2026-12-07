@@ -1,0 +1,19 @@
+---
+import NextPageButton from "./NextPageButton.astro";
+
+const { prev, next } = Astro.props;
+---
+
+<nav class="in-page-jump">
+  <NextPageButton isPrev={true} title={prev} />
+  <NextPageButton isPrev={false} title={next} />
+</nav>
+
+<style>
+  .in-page-jump {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin: 2rem 0;
+  }
+</style>

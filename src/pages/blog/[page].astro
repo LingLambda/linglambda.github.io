@@ -8,12 +8,13 @@ import {
 } from "../../utils/utils";
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import type { Heading } from "../../utils/types";
+import InPageJump from "../../components/InPageJump.astro";
 
 export const getStaticPaths = async () => {
   const blogs = await getCollectionOrderByDate("blog", ({ data }) => {
     return data.published === true;
   });
-  return blogs.map((item) => ({
+  return blogs.map((item, i) => ({
     params: {
       page: titleToPinyin(item.data.title),
     },
@@ -24,6 +25,8 @@ export const getStaticPaths = async () => {
       tags: item.data.tags,
       fontNum: getWordCount(item.body ? item.body : ""),
       headings: item?.rendered?.metadata?.headings,
+      prev: blogs[i - 1]?.data.title,
+      next: blogs[i + 1]?.data.title,
       Content: item,
     },
   }));
@@ -37,6 +40,8 @@ const {
   Content: rawContent,
   tags,
   headings,
+  prev,
+  next,
 } = Astro.props;
 const { Content } = await render(rawContent);
 
@@ -57,8 +62,12 @@ const readTimeMin = Math.ceil(fontNum / MIN_READ_COUNT);
     <h1 class="title">{title}</h1>
     <p class="description">{description}</p>
     <div class="other-info">
-      <p class="date"><em>{date}</em></p>
-      <p class="read-time"><em>{readTimeMin}</em> 分钟 阅读</p>
+      <p class="date">
+        <em>{date}</em>
+      </p>
+      <p class="read-time">
+        <em>{readTimeMin}</em> 分钟 阅读
+      </p>
     </div>
   </div>
   <article id="text">
@@ -66,6 +75,7 @@ const readTimeMin = Math.ceil(fontNum / MIN_READ_COUNT);
       <Content />
     </Prose>
   </article>
+  <InPageJump prev={prev} next={next} />
   <script
     is:inline
     data-astro-rerun
@@ -82,7 +92,8 @@ const readTimeMin = Math.ceil(fontNum / MIN_READ_COUNT);
     data-theme="preferred_color_scheme"
     data-lang="zh-CN"
     crossorigin="anonymous"
-    async></script>
+    async
+  ></script>
 </BlogLayout>
 
 <style>
