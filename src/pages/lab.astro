@@ -1,5 +1,6 @@
 ---
 import tacImage from "../../public/assets/images/avatar.png";
+import tacHand from "../../public/icon/hand-original.png";
 import Prose from "../components/Prose.astro";
 import { Image } from "astro:assets";
 import { Content } from "../posts/myUtil.md";
@@ -27,13 +28,20 @@ const links = [
     <Sbutton />
     <div class="tac-say">
       <Image
+        class="tac-image"
         src={tacImage}
         alt="Ling avatar"
         width="128"
         height="128"
         loading="eager"
       />
-      <div class="chat-bubble">你好我是tac</div>
+      <Image
+        class="tac-hand"
+        src={tacHand}
+        alt="Ling avatar hand"
+        width="26"
+        height="20"
+      />
     </div>
     <img
       src="/assets/images/hdr.png"
@@ -47,28 +55,50 @@ const links = [
     <div class="theme-button-wrapper">
       <ThemeButton />
     </div>
-    <Prose>
-      <Content />
-    </Prose>
     <Message index="toast1" btnName="点我显示通知" content="我是通知文本" />
     <Message index="toast2" btnName="点我显示通知2" content="我是通知文本2" />
     <Message index="6" btnName="点我显示通知3" content="我是通知文本3" />
+    <Prose>
+      <Content />
+    </Prose>
   </div>
 </BaseLayout>
 
 <script>
-  const mathes = matchMedia("(dynamic-range: high)").matches;
+  const loadHDR = () => {
+    const mathes = matchMedia("(dynamic-range: high)").matches;
 
-  const hdrButton = document.getElementById("hdr-button") as HTMLButtonElement;
-  const hdrImage = document.getElementById("hdr-image") as HTMLImageElement;
-  if (mathes) {
-    hdrButton.textContent = "喜报：您的设备和浏览器支持HDR，点我亮瞎狗眼！";
-    hdrButton.disabled = false;
-    hdrButton.onclick = () => {
-      hdrImage.hidden = false;
-      hdrButton.hidden = true;
-    };
-  }
+    const hdrButton = document.getElementById(
+      "hdr-button",
+    ) as HTMLButtonElement;
+    const hdrImage = document.getElementById("hdr-image") as HTMLImageElement;
+    if (mathes) {
+      hdrButton.textContent = "喜报：您的设备和浏览器支持HDR，点我亮瞎狗眼！";
+      hdrButton.disabled = false;
+      hdrButton.onclick = () => {
+        hdrImage.hidden = false;
+        hdrButton.hidden = true;
+      };
+    }
+  };
+
+  const hand = document.getElementsByClassName("tac-hand")[0];
+  const sbutton = document.getElementsByClassName("s-button")[0];
+  const playHand = () => {
+    hand.classList.add("play");
+    hand.addEventListener("animationend", () => {
+      if (hand.classList.contains("play")) {
+        hand.classList.remove("play");
+      }
+    });
+  };
+
+  document.addEventListener("astro:page-load", () => {
+    loadHDR();
+    sbutton.addEventListener("click", () => {
+      playHand();
+    });
+  });
 </script>
 
 <style>
@@ -84,6 +114,7 @@ const links = [
     margin-left: auto;
     margin-right: auto;
     gap: 1rem;
+    position: relative;
   }
   .chat-bubble {
     height: 10rem;
@@ -96,5 +127,41 @@ const links = [
     position: fixed;
     right: 3rem;
     top: 5rem;
+  }
+
+  @keyframes wander {
+    0% {
+      transform: rotate(-45deg);
+    }
+    25% {
+      transform: rotate(45deg);
+    }
+    50% {
+      transform: rotate(-45deg);
+    }
+    75% {
+      transform: rotate(45deg);
+    }
+    100% {
+      transform: rotate(-45deg);
+    }
+  }
+
+  .tac-image {
+    width: 128px;
+    height: auto;
+  }
+
+  .tac-hand {
+    position: absolute;
+    top: 80px;
+    left: 70px;
+    width: 46px;
+    height: 40px;
+    transform: rotate(-45deg);
+  }
+
+  .tac-hand.play {
+    animation: wander 1s ease-in-out;
   }
 </style>
